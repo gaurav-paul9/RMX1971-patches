@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="bava" fetch="https://github.com/kaderbava" revision="lineage-24.0" />
+  <remote name="bava-gitlab" fetch="https://gitlab.com/kaderbava" />
+  <remote name="kdrag0n" fetch="https://github.com/kdrag0n" />
+  <remote name="gaurav" fetch="https://github.com/gaurav-paul9" />
+  <remote name="lineage" fetch="https://github.com/LineageOS" />
+
+  <!-- Clang Toolchain -->
+  <project path="prebuilts/clang/host/linux-x86/clang-proton" name="proton-clang" remote="kdrag0n" revision="master" clone-depth="1" />
+
+  <!-- Device, Vendor & Kernel -->
+  <project path="device/realme/RMX1971" name="device_realme_RMX1971" remote="gaurav" revision="seventeen" />
+  <project path="vendor/realme/RMX1971" name="vendor_realme_RMX1971" remote="bava-gitlab" revision="17" />
+  <project path="kernel/realme/sdm710" name="android_kernel_realme_sdm710" remote="bava" revision="17-bpf-r5p" />
+  <project path="device/realme/RMX1921" name="device_realme_RMX1921" remote="bava" revision="lineage-24.0" />
+  <project path="vendor/lineage-priv/keys" name="android_vendor_lineage-priv_keys" remote="gaurav" revision="master" />
+
+  <!-- HALs -->
+  <project path="hardware/qcom/audio" name="android_hardware_qcom_audio" remote="bava" revision="lineage-24.0" />
+  <project path="hardware/qcom/sdm845/display" name="android_hardware_qcom_sdm845_display" remote="bava" revision="lineage-24.0" />
+  <project path="hardware/qcom/sdm845/gps" name="android_hardware_qcom_sdm845_gps" remote="bava" revision="lineage-24.0" />
+
+  <!-- Compat & Sepolicy -->
+  <remove-project name="LineageOS/android_hardware_lineage_compat" />
+  <project path="hardware/lineage/compat" name="android_hardware_lineage_compat" remote="bava" revision="lineage-24.0" />
+  <remove-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/legacy-um" />
+  <project path="device/qcom/sepolicy_vndr/legacy-um" name="android_device_qcom_sepolicy_vndr" remote="bava" revision="lineage-24.0-legacy-um" />
+
+  <!-- CodeLinaro CAF sdm845 HALs -->
+  <extend-project name="LineageOS/android_hardware_qcom-caf_common" path="hardware/qcom-caf/common">
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sdm845/Android.bp" />
+  </extend-project>
+  <project path="hardware/qcom-caf/sdm845/audio" name="android_hardware_qcom_audio" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" clone-depth="1" />
+  <project path="hardware/qcom-caf/sdm845/display" name="android_hardware_qcom_display" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" clone-depth="1" />
+  <project path="hardware/qcom-caf/sdm845/media" name="android_hardware_qcom_media" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" clone-depth="1" />
+</manifest>

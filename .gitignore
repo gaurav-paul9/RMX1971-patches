@@ -1,0 +1,5 @@
+# Logs generated during patch execution
+logs/
+*.log
+*.tmp
+.DS_Store

@@ -1,0 +1,32 @@
+From 95c14773069e61b85d3d14eb8e1635d3ec1e4343 Mon Sep 17 00:00:00 2001
+From: gaurav-paul9 <paulgaurav9@gmail.com>
+Date: Sat, 28 Nov 2026 13:20:44 +0000
+Subject: [PATCH] DT2W + mic permission patch
+
+Change-Id: I73130f7d2bba2cf13553956dd528e10b15fb3172
+---
+ .../com/android/server/policy/PhoneWindowManager.java     | 8 --------
+ 1 file changed, 8 deletions(-)
+
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index caf3c5860..80236f436 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -4989,14 +4989,6 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 break;
+             }
+ 
+-            case KeyEvent.KEYCODE_MUTE:
+-                result &= ~ACTION_PASS_TO_USER;
+-                if (down && event.getRepeatCount() == 0) {
+-                    notifyKeyGestureCompleted(event,
+-                            KeyGestureEvent.KEY_GESTURE_TYPE_SYSTEM_MUTE);
+-                    toggleMicrophoneMuteFromKey();
+-                }
+-                break;
+             case KeyEvent.KEYCODE_MEDIA_PLAY:
+             case KeyEvent.KEYCODE_MEDIA_PAUSE:
+             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+-- 
+2.43.0
+
