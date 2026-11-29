@@ -325,6 +325,7 @@ declare -a PATCH_QUEUE=(
     "frameworks/native|patches/frameworks_native/0001-SF-Restore-debug.sf.latch_unsignaled-sysprop.patch|SF: Restore debug.sf.latch_unsignaled sysprop"
     "frameworks/native|patches/frameworks_native/0002-SF-change-LatchUnsignaledConfig-property-precedence.patch|SF: Change LatchUnsignaledConfig property precedence"
     "frameworks/native|patches/frameworks_native/0003-Surface-Preserve-generation-number-across-disconnect.patch|Surface: Preserve generation number across disconnect"
+    "hardware/interfaces|patches/hardware_interfaces/0001-sensors-Remove-generic-2.0-multihal-in-favor-of-devi.patch|Sensors: Remove generic 2.0 multihal in favor of device HAL"
 )
 
 # == Main Patch Processing =============================

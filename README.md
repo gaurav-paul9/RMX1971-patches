@@ -21,6 +21,8 @@ rmx1971-pos-patches/
 |   |   |-- 0001-SF-Restore-debug.sf.latch_unsignaled-sysprop.patch
 |   |   |-- 0002-SF-change-LatchUnsignaledConfig-property-precedence.patch
 |   |   \-- 0003-Surface-Preserve-generation-number-across-disconnect.patch
+|   |-- hardware_interfaces/ # Remove generic multihal in favor of device-specific HAL
+|   |   \-- 0001-sensors-Remove-generic-2.0-multihal-in-favor-of-devi.patch
 |   |-- system_bpf/          # Legacy kernel <4.15 map/prog bounds & no-bpf fallback
 |   |   |-- 0001-bpfloader-map-names-are-only-valid-on-4.15.patch
 |   |   |-- 0002-bpfloader-prog-names-are-only-valid-on-4.15.patch
