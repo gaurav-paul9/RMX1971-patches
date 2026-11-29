@@ -229,7 +229,7 @@ is_patch_applied() {
     fi
     
     # 3. Check if commit subject already exists in git log
-    local subject=$(grep "^Subject:" "$patch_file" | head -1 | sed 's/^Subject: \[PATCH[^]]*\] //' | cut -c1-40)
+    local subject=$(grep "^Subject:" "$patch_file" | head -1 | sed 's/^Subject: \[PATCH[^]]*\] //' | sed 's/\[RESTRICT AUTOMERGE\] //' | sed 's/^[ ]*//' | cut -c1-30)
     if [ -n "$subject" ] && git --no-pager log -30 --oneline 2>/dev/null | grep -Fq "$subject"; then
         cd - > /dev/null 2>/dev/null
         return 0
