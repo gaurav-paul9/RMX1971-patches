@@ -300,8 +300,11 @@ apply_patch() {
 # ── PATCH QUEUE ───────────────────────────────────────────────────────
 # Format: "target_repo_path|relative_patch_path|description"
 declare -a PATCH_QUEUE=(
+    "build/make|patches/build_make/0001-envsetup-Only-enable-Windows-cross-build-if-mingw32-.patch|Envsetup: Only enable Windows cross-build if mingw32 is present"
+    "build/soong|patches/build_soong/0001-cc-linker-Do-not-add-libwinpthread-to-header-only-li.patch|Soong: Do not add libwinpthread to header-only libraries"
     "frameworks/base|patches/frameworks_base/0001-DT2W-mic-permission-patch.patch|DT2W + mic permission patch"
-    "vendor/lineage|patches/vendor_lineage/0001-import-lineageos-ld-legacy-kernel-build-rules.patch|LineageOS-LD legacy kernel build rules and OpenSSL 3.0 fix"
+    "vendor/lineage|patches/vendor_lineage/0001-vendor_lineage-Import-LineageOS-LD-legacy-kernel-bui.patch|LineageOS-LD legacy kernel build rules and OpenSSL 3.0 fix"
+    "vendor/lineage|patches/vendor_lineage/0002-soong-generator-Disable-sbox-sandboxing-for-lineage_.patch|Soong generator: Disable sbox sandboxing for kernel headers"
     "system/sepolicy|patches/system_sepolicy/0001-sepolicy-Allow-kernel-5.10-that-doesn-t-support-BPF-.patch|Sepolicy: Allow kernel <5.10 without BPF file context"
     "system/sepolicy|patches/system_sepolicy/0002-sepolicy-Include-versioned-genfs-labels-in-recovery.patch|Sepolicy: Include versioned genfs labels in recovery"
     "system/sepolicy|patches/system_sepolicy/0003-sepolicy-Allow-servicemanager-to-send-callbacks-to-u.patch|Sepolicy: Allow servicemanager to send callbacks to usbd"

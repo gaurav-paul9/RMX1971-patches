@@ -1,7 +1,8 @@
 From 877828a796e6070477349615034e81ec64bfd472 Mon Sep 17 00:00:00 2001
 From: gaurav-paul9 <paulgaurav9@gmail.com>
 Date: Sun, 29 Nov 2026 04:53:46 +0000
-Subject: [PATCH] vendor_lineage: Import LineageOS-LD legacy kernel build rules
+Subject: [PATCH 1/2] vendor_lineage: Import LineageOS-LD legacy kernel build
+ rules
 
 Change-Id: I1fb24a8ef0a5d361a71583f7a69b292e4291b387
 ---

@@ -1,0 +1,37 @@
+From d1a1a6809066cc75215233245d89e2d17ab8415a Mon Sep 17 00:00:00 2001
+From: gaurav-paul9 <paulgaurav9@gmail.com>
+Date: Sun, 29 Nov 2026 06:00:46 +0000
+Subject: [PATCH] envsetup: Only enable Windows cross-build if mingw32
+ toolchain is present
+
+Change-Id: I458adbe271655f0ec07f05b6f7bd4cb90a511730
+---
+ core/envsetup.mk | 12 +++++++-----
+ 1 file changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/core/envsetup.mk b/core/envsetup.mk
+index eb32154..2d14d3d 100644
+--- a/core/envsetup.mk
++++ b/core/envsetup.mk
+@@ -148,11 +148,13 @@ ifeq ($(HOST_OS),linux)
+   ifeq (,$(filter-out windows,$(HOST_CROSS_OS)))
+     # We can only create static host binaries for Linux, so if static host
+     # binaries are requested, turn off Windows cross-builds.
+-    ifeq ($(BUILD_HOST_static),)
+-      HOST_CROSS_OS := windows
+-      HOST_CROSS_ARCH := x86
+-      HOST_CROSS_2ND_ARCH := x86_64
+-      2ND_HOST_CROSS_IS_64_BIT := true
++    ifneq ($(wildcard prebuilts/gcc/$(HOST_PREBUILT_TAG)/host/x86_64-w64-mingw32-4.8),)
++      ifeq ($(BUILD_HOST_static),)
++        HOST_CROSS_OS := windows
++        HOST_CROSS_ARCH := x86
++        HOST_CROSS_2ND_ARCH := x86_64
++        2ND_HOST_CROSS_IS_64_BIT := true
++      endif
+     endif
+   else ifeq ($(HOST_CROSS_OS),linux_bionic)
+     ifeq (,$(HOST_CROSS_ARCH))
+-- 
+2.43.0
+

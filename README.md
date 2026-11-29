@@ -9,6 +9,10 @@ rmx1971-pos-patches/
 ├── local_manifests/
 │   └── rmx1971.xml          # Local manifest with all A17 trees, HALs, Clang & keys
 ├── patches/
+│   ├── build_make/          # Envsetup host cross-build check for missing mingw32
+│   │   └── 0001-envsetup-Only-enable-Windows-cross-build-if-mingw32-.patch
+│   ├── build_soong/         # Linker fix to exclude libwinpthread from header libraries
+│   │   └── 0001-cc-linker-Do-not-add-libwinpthread-to-header-only-li.patch
 │   ├── frameworks_base/     # DT2W + microphone permission patch
 │   │   └── 0001-DT2W-mic-permission-patch.patch
 │   ├── frameworks_native/   # SurfaceFlinger latch_unsignaled & surface disconnect gen
@@ -38,41 +42,49 @@ rmx1971-pos-patches/
 │   │   ├── 0002-vold-Allow-deletion-of-symlink.patch
 │   │   └── 0003-vold-Support-wrapped-keys-without-metadata-partition.patch
 │   └── vendor_lineage/      # Legacy kernel build rules & OpenSSL 3.0 host link fix
-│       └── 0001-import-lineageos-ld-legacy-kernel-build-rules.patch
+│       ├── 0001-vendor_lineage-Import-LineageOS-LD-legacy-kernel-bui.patch
+│       └── 0002-soong-generator-Disable-sbox-sandboxing-for-lineage_.patch
 ├── apply_patches.sh         # All-in-one automation script
 └── README.md
 `
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Restoring Cleanly on Bare PixelOS Sources
 
-Run the automated script and pass your ROM source path (or run directly from inside the ROM root):
+To set up a completely fresh PixelOS tree for RMX1971:
 
+### 1. Initialize and Sync Bare PixelOS
 `ash
-# From within the patches directory:
-bash apply_patches.sh /path/to/pos
-
-# Or from inside your ROM root directory:
-bash /path/to/rmx1971-pos-patches/apply_patches.sh .
+repo init -u https://github.com/PixelOS-AOSP/manifest -b fourteen  # (or seventeen when ready)
 `
 
-### What pply_patches.sh Does:
-1. **Installs Local Manifest**: Copies mx1971.xml to <ROM_ROOT>/.repo/local_manifests/rmx1971.xml.
-2. **Syncs Trees**: Automatically extracts projects from mx1971.xml and runs a clean, parallel epo sync.
-3. **Applies Compatibility Patches**:
-   - rameworks/base: Double-tap-to-wake & microphone permission patch.
-   - endor/lineage: LineageOS-LD legacy kernel build rules and host OpenSSL 3.0 tool linking (resolves scripts/sign-file and scripts/extract-cert symbols).
-   - system/sepolicy: Sepolicy exemptions for kernel <5.10 without BPF file context, recovery genfs labels, and network_stack fs_bpf exemptions.
-   - system/core: Fastbootd v1 USB descriptors and init session keyring restore for legacy kernels.
-   - system/vold: Wrapped key support without metadata partition and symlink deletion.
-   - system/netd & system/bpf: Graceful fallback for non-BPF / legacy BPF bounds.
-   - rameworks/native: SurfaceFlinger latch_unsignaled and surface disconnect generation preservation.
-4. **Idempotent Checks**: Pre-verifies whether each patch is already applied to prevent duplicate commits or conflicts.
+### 2. Run the Patch & Manifest Applicator
+`ash
+# Clone the patches repository
+git clone https://github.com/gaurav-paul9/RMX1971-patches.git /path/to/RMX1971-patches
+
+# Run the single script pointing to your ROM root
+bash /path/to/RMX1971-patches/apply_patches.sh /path/to/pos
+`
+
+The script automatically:
+1. Copies mx1971.xml to .repo/local_manifests/.
+2. Syncs device, vendor, kernel, CAF HALs, toolchains, and private keys.
+3. Applies all 25 compatibility patches across 9 core repositories.
+4. Performs idempotent verification (skips already applied patches).
+
+### 3. Build PixelOS
+`ash
+cd /path/to/pos
+source build/envsetup.sh
+lunch custom_RMX1971-cp2a-userdebug
+m pixelos
+`
 
 ---
 
-## ⚙️ Advanced Options
+## ⚙️ Advanced Script Options
 
 `ash
 # Skip repository sync (manifest install & patch application only)
@@ -87,7 +99,7 @@ bash apply_patches.sh /path/to/pos --sync-all
 
 ---
 
-## 🛠️ Included Repositories in mx1971.xml
+## 🛠️ Repositories in mx1971.xml
 
 | Project Path | Remote / Repo | Revision | Purpose |
 | :--- | :--- | :--- | :--- |
