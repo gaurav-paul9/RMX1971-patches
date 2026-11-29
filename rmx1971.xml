@@ -26,6 +26,10 @@
   <project path="vendor/lineage-priv/keys" name="android_vendor_lineage-priv_keys" remote="gaurav" revision="master" />
 
   <!-- Kernel Configs -->
+  <!-- Toolchain cleanup (prevent repo manifest rev-parse crash on missing mingw32) -->
+  <remove-project name="platform/prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8" />
+
+  <!-- Kernel Configs -->
   <remove-project name="PixelOS-AOSP/android_kernel_configs" />
   <project path="kernel/configs" name="android_kernel_configs" groups="vts,pdk" remote="LineageOS-LD" />
 
