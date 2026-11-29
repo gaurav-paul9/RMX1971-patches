@@ -88,9 +88,9 @@ result() { echo "$1" >> "$RESULT_FILE"; }
 
 print_header() {
     log ""
-    log "${BOLD}${BLUE}╔══════════════════════════════════════════════════════════════════╗${NC}"
-    log "${BOLD}${BLUE}║     Realme 5 Pro (RMX1971) PixelOS 17 Patch & Sync Manager       ║${NC}"
-    log "${BOLD}${BLUE}╚══════════════════════════════════════════════════════════════════╝${NC}"
+    log "${BOLD}${BLUE}+==================================================================+${NC}"
+    log "${BOLD}${BLUE}|     Realme 5 Pro (RMX1971) PixelOS 17 Patch & Sync Manager       |${NC}"
+    log "${BOLD}${BLUE}+==================================================================+${NC}"
     log ""
     log "  Source Dir : $PATCH_DIR"
     log "  ROM Root   : $ROM_ROOT"
@@ -110,7 +110,7 @@ print_progress() {
     log "${CYAN}  [$bar] $pct%  ($current/$total)  $name${NC}"
 }
 
-# ── Validate ROM directory ────────────────────────────────────────────
+# == Validate ROM directory =============================
 check_rom_root() {
     if [ ! -d "$ROM_ROOT/.repo" ]; then
         log "${RED}[ERROR] '$ROM_ROOT' is not a valid Android repo source root (missing .repo directory).${NC}"
@@ -120,10 +120,10 @@ check_rom_root() {
     log "${GREEN}[OK] Valid Android repo tree detected at:${NC} $ROM_ROOT"
 }
 
-# ── Manifest Installation ─────────────────────────────────────────────
+# == Manifest Installation =============================
 install_manifest() {
     log ""
-    log "${BOLD}${CYAN}── Phase 1: Installing Local Manifest ─────────────────────────────${NC}"
+    log "${BOLD}${CYAN}== Phase 1: Installing Local Manifest =============================${NC}"
     
     local manifest_src=""
     if [ -f "$PATCH_DIR/local_manifests/rmx1971.xml" ]; then
@@ -142,19 +142,19 @@ install_manifest() {
     local target_manifest="$target_manifest_dir/rmx1971.xml"
 
     cp -f "$manifest_src" "$target_manifest"
-    log "${GREEN}  ✓ Manifest installed:${NC} $target_manifest"
+    log "${GREEN}  [OK] Manifest installed:${NC} $target_manifest"
 }
 
-# ── Sync Local Manifest Repos ─────────────────────────────────────────
+# == Sync Local Manifest Repos =============================
 sync_manifest_trees() {
     if [ "$DO_SYNC" = false ]; then
         log ""
-        log "${YELLOW}── Phase 2: Repository Sync skipped (--no-sync specified) ──────────${NC}"
+        log "${YELLOW}== Phase 2: Repository Sync skipped (--no-sync specified) ${NC}"
         return 0
     fi
 
     log ""
-    log "${BOLD}${CYAN}── Phase 2: Syncing Local Manifest Trees ───────────────────────────${NC}"
+    log "${BOLD}${CYAN}== Phase 2: Syncing Local Manifest Trees ===========================${NC}"
     
     local manifest_file="$ROM_ROOT/.repo/local_manifests/rmx1971.xml"
     local trees=()
@@ -185,7 +185,7 @@ sync_manifest_trees() {
 
     log "  Projects to sync (${#trees[@]} total):"
     for t in "${trees[@]}"; do
-        log "    • $t"
+        log "    * $t"
     done
 
     cd "$ROM_ROOT"
@@ -196,13 +196,13 @@ sync_manifest_trees() {
     cd - > /dev/null
 
     if [ $sync_ret -eq 0 ]; then
-        log "${GREEN}  ✓ Manifest projects synced successfully!${NC}"
+        log "${GREEN}  [OK] Manifest projects synced successfully!${NC}"
     else
-        log "${YELLOW}  ⚠ Repo sync finished with exit code $sync_ret. Continuing with patch step...${NC}"
+        log "${YELLOW}  [!] Repo sync finished with exit code $sync_ret. Continuing with patch step...${NC}"
     fi
 }
 
-# ── Patch verification check ──────────────────────────────────────────
+# == Patch verification check =============================
 is_patch_applied() {
     local repo_path="$1"
     local patch_file="$2"
@@ -239,7 +239,7 @@ is_patch_applied() {
     return 1
 }
 
-# ── Apply patch ───────────────────────────────────────────────────────
+# == Apply patch ======================================================
 apply_patch() {
     local repo_path="$1"
     local patch_file="$2"
@@ -297,7 +297,7 @@ apply_patch() {
     return 2
 }
 
-# ── PATCH QUEUE ───────────────────────────────────────────────────────
+#  PATCH QUEUE ======================================================
 # Format: "target_repo_path|relative_patch_path|description"
 declare -a PATCH_QUEUE=(
     "build/make|patches/build_make/0001-envsetup-Only-enable-Windows-cross-build-if-mingw32-.patch|Envsetup: Only enable Windows cross-build if mingw32 is present"
@@ -327,16 +327,16 @@ declare -a PATCH_QUEUE=(
     "frameworks/native|patches/frameworks_native/0003-Surface-Preserve-generation-number-across-disconnect.patch|Surface: Preserve generation number across disconnect"
 )
 
-# ── Main Patch Processing ─────────────────────────────────────────────
+# == Main Patch Processing =============================
 process_patches() {
     if [ "$DO_PATCHES" = false ]; then
         log ""
-        log "${YELLOW}── Phase 3: Patch application skipped (--sync-only specified) ─────${NC}"
+        log "${YELLOW}== Phase 3: Patch application skipped (--sync-only specified) ${NC}"
         return 0
     fi
 
     log ""
-    log "${BOLD}${CYAN}── Phase 3: Applying Compatibility Patches ─────────────────────────${NC}"
+    log "${BOLD}${CYAN}== Phase 3: Applying Compatibility Patches =========================${NC}"
     log ""
 
     TOTAL=${#PATCH_QUEUE[@]}
@@ -352,14 +352,14 @@ process_patches() {
         print_progress $count $TOTAL "$description"
 
         if [ ! -d "$full_repo_path" ]; then
-            log "    ${RED}✗ FAILED${NC} : Target repo '$target_repo' not found in $ROM_ROOT"
+            log "    ${RED}[X] FAILED${NC} : Target repo '$target_repo' not found in $ROM_ROOT"
             result "FAILED|$target_repo|$patch_name|Target repository not found"
             FAILED=$((FAILED + 1))
             continue
         fi
 
         if [ ! -f "$patch_file" ]; then
-            log "    ${RED}✗ FAILED${NC} : Patch file '$patch_rel_path' not found in $PATCH_DIR"
+            log "    ${RED}[X] FAILED${NC} : Patch file '$patch_rel_path' not found in $PATCH_DIR"
             result "FAILED|$target_repo|$patch_name|Patch file missing"
             FAILED=$((FAILED + 1))
             continue
@@ -367,7 +367,7 @@ process_patches() {
 
         # Pre-flight check
         if is_patch_applied "$full_repo_path" "$patch_file" "$target_repo"; then
-            log "    ${YELLOW}⚡ SKIPPED${NC} : Already applied"
+            log "    ${YELLOW}[-] SKIPPED${NC} : Already applied"
             result "SKIPPED|$target_repo|$patch_name|Already applied"
             SKIPPED=$((SKIPPED + 1))
             continue
@@ -378,11 +378,11 @@ process_patches() {
         local res=$?
 
         if [ $res -eq 0 ]; then
-            log "    ${GREEN}✓ APPLIED${NC} : $description"
+            log "    ${GREEN}[OK] APPLIED${NC} : $description"
             result "APPLIED|$target_repo|$patch_name|Applied successfully"
             APPLIED=$((APPLIED + 1))
         else
-            log "    ${RED}✗ FAILED${NC}  : Failed to apply ($patch_name)"
+            log "    ${RED}[X] FAILED${NC}  : Failed to apply ($patch_name)"
             result "FAILED|$target_repo|$patch_name|Patch conflict or error"
             FAILED=$((FAILED + 1))
         fi
@@ -391,14 +391,14 @@ process_patches() {
 
 print_summary() {
     log ""
-    log "${BOLD}${BLUE}╔══════════════════════════════════════════════════════════════════╗${NC}"
-    log "${BOLD}${BLUE}║                          SUMMARY                                 ║${NC}"
-    log "${BOLD}${BLUE}╠══════════════════════════════════════════════════════════════════╣${NC}"
-    printf "║  ${BOLD}%-15s${NC} : %-44s║\n" "Total Patches" "$TOTAL" | tee -a "$LOG_FILE"
-    printf "║  ${GREEN}%-15s${NC} : %-44s║\n" "Applied" "$APPLIED" | tee -a "$LOG_FILE"
-    printf "║  ${YELLOW}%-15s${NC} : %-44s║\n" "Already Applied" "$SKIPPED" | tee -a "$LOG_FILE"
-    printf "║  ${RED}%-15s${NC} : %-44s║\n" "Failed" "$FAILED" | tee -a "$LOG_FILE"
-    log "${BOLD}${BLUE}╚══════════════════════════════════════════════════════════════════╝${NC}"
+    log "${BOLD}${BLUE}+==================================================================+${NC}"
+    log "${BOLD}${BLUE}|                          SUMMARY                                 |${NC}"
+    log "${BOLD}${BLUE}+==================================================================+${NC}"
+    printf "|  ${BOLD}%-15s${NC} : %-44s|\n" "Total Patches" "$TOTAL" | tee -a "$LOG_FILE"
+    printf "|  ${GREEN}%-15s${NC} : %-44s|\n" "Applied" "$APPLIED" | tee -a "$LOG_FILE"
+    printf "|  ${YELLOW}%-15s${NC} : %-44s|\n" "Already Applied" "$SKIPPED" | tee -a "$LOG_FILE"
+    printf "|  ${RED}%-15s${NC} : %-44s|\n" "Failed" "$FAILED" | tee -a "$LOG_FILE"
+    log "${BOLD}${BLUE}+==================================================================+${NC}"
     log ""
     log "  Full Log : $LOG_FILE"
     log "  Results  : $RESULT_FILE"
@@ -412,7 +412,7 @@ print_summary() {
     fi
 }
 
-# ── Execute ───────────────────────────────────────────────────────────
+# == Execute ==========================================================
 print_header
 check_rom_root
 install_manifest
