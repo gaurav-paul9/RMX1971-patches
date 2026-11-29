@@ -1,0 +1,35 @@
+From 8f57615d2c86e1f35e84313ae4cbb7b24112fc75 Mon Sep 17 00:00:00 2001
+From: Hadad <hadad@linuxmail.org>
+Date: Sun, 11 Oct 2026 01:53:04 +0000
+Subject: [PATCH 3/3] vold: Support wrapped keys without metadata partition.
+
+---
+ FsCrypt.cpp | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/FsCrypt.cpp b/FsCrypt.cpp
+index 3badeeb..0ec4a73 100644
+--- a/FsCrypt.cpp
++++ b/FsCrypt.cpp
+@@ -342,7 +342,7 @@ static bool init_data_file_encryption_options() {
+         return false;
+     }
+     if (s_data_options.version == 1) {
+-        if (is_metadata_wrapped_key_supported()) {
++        if (is_metadata_wrapped_key_supported() || entry->fs_mgr_flags.wrapped_key) {
+             s_data_options.key_type = KeyType::kHwWrappedV0;
+         } else {
+             s_data_options.key_type = KeyType::kRaw;
+@@ -391,7 +391,8 @@ static bool get_volume_file_encryption_options(EncryptionOptions* options) {
+ }
+ 
+ bool is_metadata_wrapped_key_supported() {
+-    return GetEntryForMountPoint(&fstab_default, METADATA_MNT_POINT)->fs_mgr_flags.wrapped_key;
++    auto entry = GetEntryForMountPoint(&fstab_default, METADATA_MNT_POINT);
++    return entry != nullptr && entry->fs_mgr_flags.wrapped_key;
+ }
+ 
+ // Prepare a directory without assigning it an encryption policy.  The directory
+-- 
+2.43.0
+
