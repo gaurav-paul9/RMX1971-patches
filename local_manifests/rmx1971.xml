@@ -22,8 +22,7 @@
   <project path="device/realme/RMX1971" name="device_realme_RMX1971" remote="gaurav" revision="seventeen" />
   <project path="vendor/realme/RMX1971" name="vendor_realme_RMX1971" remote="bava-gitlab" revision="17" />
   <project path="device/realme/RMX1921" name="device_realme_RMX1921" remote="bava" revision="lineage-24.0" />
-  <project path="kernel/realme/sdm710" name="android_kernel_realme_sdm710" remote="bava" revision="17-bpf" />
-  <project path="vendor/lineage-priv/keys" name="android_vendor_lineage-priv_keys" remote="gaurav" revision="master" />
+  <project path="kernel/realme/sdm710" name="android_kernel_realme_sdm710" remote="bava" revision="17-bpf-r5p" />
 
   <!-- Kernel Configs -->
   <!-- Toolchain cleanup (prevent repo manifest rev-parse crash on missing mingw32) -->
