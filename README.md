@@ -36,6 +36,8 @@ rmx1971-pos-patches/
 |   |-- system_netd/         # No-BPF support & cgroup/bpf non-abort
 |   |   |-- 0001-Support-no-bpf-usecase.patch
 |   |   \-- 0002-Don-t-abort-in-case-of-cgroup-bpf-setup-fail-since-s.patch
+|   |-- system_security/     # Keystore2 backend retry on slow boot
+|   |   \-- 0001-keystore2-Wait-for-the-backend-instead-of-aborting.patch
 |   |-- system_sepolicy/     # Kernel <5.10 BPF context, recovery genfs & network_stack
 |   |   |-- 0001-sepolicy-Allow-kernel-5.10-that-doesn-t-support-BPF-.patch
 |   |   |-- 0002-sepolicy-Include-versioned-genfs-labels-in-recovery.patch
