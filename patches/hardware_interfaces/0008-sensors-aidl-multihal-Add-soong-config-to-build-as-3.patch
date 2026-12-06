@@ -1,0 +1,69 @@
+From 57c51f4fbec424d103240b228186b65a84ef99d9 Mon Sep 17 00:00:00 2001
+From: Ben Grisdale <bengris32@protonmail.ch>
+Date: Sun, 7 Jun 2026 01:53:06 +0100
+Subject: [PATCH 08/10] sensors: aidl: multihal: Add soong config to build as
+ 32-bit
+
+When doing 64-bit ports for devices that originally shipped with
+a 32-bit Stock ROM and hence blobs, there will sometimes be little
+to no vendor source available to replace proprietary sensor libraries.
+
+Because these vendor blobs are strictly 32-bit, a 64-bit service cannot
+link against or load them.
+
+Fix this by introducing a Soong configuration variable to explicitly
+compile the Sensors AIDL service as a 32-bit binary for such devices.
+
+Change-Id: If4e687e8561046336beb55685ed6653dee73dc32
+Signed-off-by: Ben Grisdale <bengris32@protonmail.ch>
+---
+ sensors/aidl/multihal/Android.bp | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/sensors/aidl/multihal/Android.bp b/sensors/aidl/multihal/Android.bp
+index ef8fa05291..0915bb9670 100644
+--- a/sensors/aidl/multihal/Android.bp
++++ b/sensors/aidl/multihal/Android.bp
+@@ -24,6 +24,29 @@ package {
+     default_applicable_licenses: ["hardware_interfaces_license"],
+ }
+ 
++soong_config_module_type {
++    name: "android_hardware_sensors_aidl_multihal_default",
++    module_type: "cc_defaults",
++    config_namespace: "android_hardware_sensors_aidl_multihal",
++    bool_variables: [
++        "run_32bit",
++    ],
++    properties: ["compile_multilib"],
++}
++
++android_hardware_sensors_aidl_multihal_default {
++    name: "android_hardware_sensors_aidl_multihal_defaults",
++
++    soong_config_variables: {
++        run_32bit: {
++            conditions_default: {
++                compile_multilib: "first",
++            },
++            compile_multilib: "32",
++        },
++    },
++}
++
+ vintf_fragment {
+     name: "android.hardware.sensors-multihal.xml",
+     src: "android.hardware.sensors-multihal.xml",
+@@ -34,6 +57,9 @@ cc_binary {
+     name: "android.hardware.sensors-service.multihal",
+     vendor: true,
+     relative_install_path: "hw",
++    defaults: [
++        "android_hardware_sensors_aidl_multihal_defaults",
++    ],
+     srcs: [
+         "service.cpp",
+     ],
+-- 
+2.34.1
+

@@ -1,0 +1,27 @@
+From 6bcaea192545f7aa91d39848f406010f3bc8220e Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 1 Jun 2026 23:51:56 +0530
+Subject: [PATCH 13/15] sepolicy: Remove neverallow for system server setting
+ boot prop
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ private/init.te | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/private/init.te b/private/init.te
+index f1baa5b4b..ae72749ee 100644
+--- a/private/init.te
++++ b/private/init.te
+@@ -874,7 +874,7 @@ neverallow { domain -init } init_perf_lsm_hooks_prop:property_service set;
+ neverallow { domain -init } vts_status_prop:property_service set;
+ 
+ # Only init can write normal ro.boot. properties
+-neverallow { domain -init } bootloader_prop:property_service set;
++neverallow { domain -init -system_server } bootloader_prop:property_service set;
+ 
+ # Only init can write hal.instrumentation.enable
+ neverallow { domain -init } hal_instrumentation_prop:property_service set;
+-- 
+2.34.1
+

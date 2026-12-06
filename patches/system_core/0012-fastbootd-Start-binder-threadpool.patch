@@ -1,0 +1,40 @@
+From 8bf794a0af6dc408ad905febd402ed04d8d9b22b Mon Sep 17 00:00:00 2001
+From: Alexander Koskovich <akoskovich@pm.me>
+Date: Sat, 3 Oct 2026 23:08:23 -0400
+Subject: [PATCH 12/12] fastbootd: Start binder threadpool
+
+If this isn't set up, there is a 1s polling delay for HALs (e.g. boot,
+health, etc). Add the binder threadpool for fastbootd so it gets the
+HAL as soon as it is registered.
+
+Test: fastbootd ready at 2s instead of 3s
+Change-Id: I07b1811a5c0e74ebfeb9e68d9e3a9a5c59be1db4
+---
+ fastboot/device/main.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/fastboot/device/main.cpp b/fastboot/device/main.cpp
+index 08c935877..2e8de8a81 100644
+--- a/fastboot/device/main.cpp
++++ b/fastboot/device/main.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include <android-base/logging.h>
+ #include <android-base/stringprintf.h>
++#include <android/binder_process.h>
+ #include <sparse/sparse.h>
+ 
+ #include "fastboot_device.h"
+@@ -36,6 +37,9 @@ static void LogSparseVerboseMessage(const char* fmt, ...) {
+ int main(int /*argc*/, char* argv[]) {
+     android::base::InitLogging(argv, &android::base::KernelLogger);
+ 
++    ABinderProcess_setThreadPoolMaxThreadCount(0);
++    ABinderProcess_startThreadPool();
++
+     sparse_print_verbose = LogSparseVerboseMessage;
+ 
+     while (true) {
+-- 
+2.34.1
+

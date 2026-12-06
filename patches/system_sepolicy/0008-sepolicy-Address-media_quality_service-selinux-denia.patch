@@ -1,0 +1,27 @@
+From 6090b8ca4d5d5ab51cc092685763e5a1f4f628b2 Mon Sep 17 00:00:00 2001
+From: COSMIC <rayavanindra@gmail.com>
+Date: Sun, 15 Jun 2025 22:05:24 +0530
+Subject: [PATCH 08/15] sepolicy: Address media_quality_service selinux denial
+
+avc:  denied  { find } for pid=1488 uid=1013 name=media_quality scontext=u:r:mediaserver:s0 tcontext=u:object_r:media_quality_service:s0 tclass=service_manager permissive=0
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: Hadad <hadad@linuxmail.org>
+---
+ private/mediaserver.te | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/private/mediaserver.te b/private/mediaserver.te
+index b08b65e4a..6167cc321 100644
+--- a/private/mediaserver.te
++++ b/private/mediaserver.te
+@@ -126,6 +126,7 @@ allow mediaserver power_service:service_manager find;
+ allow mediaserver processinfo_service:service_manager find;
+ allow mediaserver scheduling_policy_service:service_manager find;
+ allow mediaserver surfaceflinger_service:service_manager find;
++allow mediaserver media_quality_service:service_manager find;
+ 
+ # for ModDrm/MediaPlayer
+ allow mediaserver mediadrmserver_service:service_manager find;
+-- 
+2.34.1
+

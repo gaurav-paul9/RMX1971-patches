@@ -1,0 +1,108 @@
+From 6d89a9e01e489de7a0bb63d093e708381706314a Mon Sep 17 00:00:00 2001
+From: Dmitrii <bankersenator@gmail.com>
+Date: Thu, 25 Jun 2026 08:16:35 +0300
+Subject: [PATCH 03/10] Revert "Remove Android S (6) FCM from android 17
+ devices"
+
+This reverts commit ae70e5eeb9d27de090322d8068c3ba066a80d4cf.
+
+Signed-off-by: Dmitrii <bankersenator@gmail.com>
+---
+ compatibility_matrices/Android.bp             | 15 +++++++
+ .../compatibility_matrix.6.android17.xml      | 44 +++++++++++++++++++
+ 2 files changed, 59 insertions(+)
+ create mode 100644 compatibility_matrices/compatibility_matrix.6.android17.xml
+
+diff --git a/compatibility_matrices/Android.bp b/compatibility_matrices/Android.bp
+index 664ab647ed..1836530fce 100644
+--- a/compatibility_matrices/Android.bp
++++ b/compatibility_matrices/Android.bp
+@@ -32,6 +32,7 @@ vintf_compatibility_matrix {
+ // Phony target that installs all system compatibility matrix files
+ // These are the FCMs for in-development devices.
+ SYSTEM_MATRIX_DEPS_A18 = [
++    "framework_compatibility_matrix.6.android17.xml",
+     "framework_compatibility_matrix.7.xml",
+     "framework_compatibility_matrix.8.xml",
+     "framework_compatibility_matrix.202404.xml",
+@@ -43,6 +44,7 @@ SYSTEM_MATRIX_DEPS_A18 = [
+ 
+ // These are the FCMs that are still supported during QPRs
+ SYSTEM_MATRIX_DEPS_A17 = [
++    "framework_compatibility_matrix.6.android17.xml",
+     "framework_compatibility_matrix.7.xml",
+     "framework_compatibility_matrix.8.xml",
+     "framework_compatibility_matrix.202404.xml",
+@@ -84,6 +86,19 @@ phony {
+ // DO NOT ADD MORE MODULES BELOW THIS LINE
+ ////////////////////////////////////////////
+ 
++vintf_compatibility_matrix {
++    name: "framework_compatibility_matrix.6.android17.xml",
++    stem: "compatibility_matrix.6.android17.xml",
++    srcs: [
++        "compatibility_matrix.6.android17.xml",
++    ],
++    kernel_configs: [
++        "kernel_config_s_4.19",
++        "kernel_config_s_5.4",
++        "kernel_config_s_5.10",
++    ],
++}
++
+ vintf_compatibility_matrix {
+     name: "framework_compatibility_matrix.7.xml",
+     stem: "compatibility_matrix.7.xml",
+diff --git a/compatibility_matrices/compatibility_matrix.6.android17.xml b/compatibility_matrices/compatibility_matrix.6.android17.xml
+new file mode 100644
+index 0000000000..e8028a4d82
+--- /dev/null
++++ b/compatibility_matrices/compatibility_matrix.6.android17.xml
+@@ -0,0 +1,44 @@
++<compatibility-matrix version="1.0" type="framework" level="6">
++    <!--
++    Android 17 has special extended support for IRadio for devices launching
++    using FCM Level 6.
++    -->
++    <hal format="hidl">
++        <name>android.hardware.radio</name>
++        <version>1.6</version>
++        <interface>
++            <name>IRadio</name>
++            <instance>slot1</instance>
++            <instance>slot2</instance>
++            <instance>slot3</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio</name>
++        <version>1.2</version>
++        <interface>
++            <name>ISap</name>
++            <instance>slot1</instance>
++            <instance>slot2</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio.config</name>
++        <!--
++        See compatibility_matrix.4.xml on versioning of radio config HAL.
++        -->
++        <version>1.1</version>
++        <interface>
++            <name>IRadioConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="hidl">
++        <name>android.hardware.radio.config</name>
++        <version>1.3</version>
++        <interface>
++            <name>IRadioConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++</compatibility-matrix>
+-- 
+2.34.1
+

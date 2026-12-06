@@ -1,0 +1,41 @@
+From 2441aee06b4473aa55f61439904671b86d8bd0ec Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Fri, 27 Nov 2026 22:02:13 +0530
+Subject: [PATCH 12/15] sepolicy: Add an attribute for core domains that read
+ pstore
+
+Domains with pstorefs_reader are exempt from the coredomain neverallow
+on pstorefs files, so a system helper can read /sys/fs/pstore.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ private/attributes    | 3 +++
+ private/coredomain.te | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/private/attributes b/private/attributes
+index e8e004c47..bba084bfe 100644
+--- a/private/attributes
++++ b/private/attributes
+@@ -30,3 +30,6 @@ expandattribute update_provider false;
+ # of the OMAPI services. Remove once the RELEASE_NATIVE_OMAPI flag is cleaned
+ # up and the app-based implementation is removed.
+ attribute omapi_server;
++
++# Core domains allowed to read pstore files
++attribute pstorefs_reader;
+diff --git a/private/coredomain.te b/private/coredomain.te
+index 7defa0063..58644a2d9 100644
+--- a/private/coredomain.te
++++ b/private/coredomain.te
+@@ -214,6 +214,7 @@ full_treble_only(`
+     -init
+     -logd
+     -logpersist
++    -pstorefs_reader
+     -recovery_persist
+     -recovery_refresh
+     -shell
+-- 
+2.34.1
+

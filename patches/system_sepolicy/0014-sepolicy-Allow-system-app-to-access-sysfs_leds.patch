@@ -1,0 +1,77 @@
+From 9bf179ff16b39979b3fc7015ea8c2f388639daf6 Mon Sep 17 00:00:00 2001
+From: Marko Man <darkobas@gmail.com>
+Date: Wed, 4 Dec 2019 12:13:19 +0100
+Subject: [PATCH 14/15] sepolicy: Allow system app to access sysfs_leds
+
+Change-Id: If43c55d2cce0e6a82b492952400d3b93a4fb4e40
+---
+ prebuilts/api/31.0/private/coredomain.te | 1 +
+ prebuilts/api/32.0/private/coredomain.te | 1 +
+ prebuilts/api/33.0/private/coredomain.te | 1 +
+ prebuilts/api/34.0/private/coredomain.te | 1 +
+ private/coredomain.te                    | 1 +
+ 5 files changed, 5 insertions(+)
+
+diff --git a/prebuilts/api/31.0/private/coredomain.te b/prebuilts/api/31.0/private/coredomain.te
+index b7f4f5d18..5ac2fc237 100644
+--- a/prebuilts/api/31.0/private/coredomain.te
++++ b/prebuilts/api/31.0/private/coredomain.te
+@@ -39,6 +39,7 @@ neverallow {
+     # generic access to sysfs_type
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/32.0/private/coredomain.te b/prebuilts/api/32.0/private/coredomain.te
+index b7f4f5d18..5ac2fc237 100644
+--- a/prebuilts/api/32.0/private/coredomain.te
++++ b/prebuilts/api/32.0/private/coredomain.te
+@@ -39,6 +39,7 @@ neverallow {
+     # generic access to sysfs_type
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/33.0/private/coredomain.te b/prebuilts/api/33.0/private/coredomain.te
+index e4c9a5218..3e83ae133 100644
+--- a/prebuilts/api/33.0/private/coredomain.te
++++ b/prebuilts/api/33.0/private/coredomain.te
+@@ -40,6 +40,7 @@ neverallow {
+     -apexd
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/prebuilts/api/34.0/private/coredomain.te b/prebuilts/api/34.0/private/coredomain.te
+index 83930a50a..a6e120864 100644
+--- a/prebuilts/api/34.0/private/coredomain.te
++++ b/prebuilts/api/34.0/private/coredomain.te
+@@ -42,6 +42,7 @@ neverallow {
+     -apexd
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+diff --git a/private/coredomain.te b/private/coredomain.te
+index 58644a2d9..a225416ce 100644
+--- a/private/coredomain.te
++++ b/private/coredomain.te
+@@ -48,6 +48,7 @@ neverallow {
+     -apexd
+     -ueventd
+     -vold
++    -system_app
+ } sysfs_leds:file *;
+ ')
+ 
+-- 
+2.34.1
+

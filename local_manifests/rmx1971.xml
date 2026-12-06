@@ -1,58 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    Realme 5 Pro (RMX1971) PixelOS 17 Local Manifest
-    Incorporating LineageOS-LD (Legacy Devices) upstream toolchains and HALs
--->
 <manifest>
-  <!-- Remotes -->
-  <remote name="LineageOS-LD" fetch="https://github.com/LineageOS-LD/" revision="lineage-24.0" />
-  <remote name="lineage" fetch="https://github.com/LineageOS" revision="refs/heads/lineage-24.0" />
+  <remote name="gaurav" fetch="https://github.com/gaurav-paul9" />
+  <remote name="LineageOS-LD" fetch="https://github.com/LineageOS-LD" revision="lineage-24.0" />
+  <remote name="lineage" fetch="https://github.com/LineageOS" />
   <remote name="bava" fetch="https://github.com/kaderbava" revision="lineage-24.0" />
   <remote name="bava-gitlab" fetch="https://gitlab.com/kaderbava" />
   <remote name="kdrag0n" fetch="https://github.com/kdrag0n" />
-  <remote name="gaurav" fetch="https://github.com/gaurav-paul9" />
 
-  <!-- Toolchains (GCC 4.9 & Proton Clang) -->
-  <project path="prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9" name="android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9" remote="lineage" groups="pdk,linux,arm" clone-depth="1" revision="lineage-19.1" />
-  <project path="prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9" name="android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9" remote="lineage" groups="pdk,linux,arm" clone-depth="1" revision="lineage-19.1" />
-  <project path="prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9" name="android_prebuilts_gcc_linux-x86_x86_x86_64-linux-android-4.9" remote="lineage" groups="pdk,linux,x86" clone-depth="1" revision="lineage-19.1" />
-  <project path="prebuilts/clang/host/linux-x86/clang-proton" name="proton-clang" remote="kdrag0n" revision="master" clone-depth="1" />
+  <!-- Patched PixelOS (seventeen) Forks -->
+  <remove-project name="PixelOS-AOSP/android_frameworks_av" />
+  <project path="frameworks/av" name="frameworks_av" groups="pdk,sysui-studio" remote="gaurav" revision="pos-17" />
 
-  <!-- Device, Vendor & Kernel Trees -->
-  <project path="device/realme/RMX1971" name="device_realme_RMX1971" remote="gaurav" revision="seventeen" />
-  <project path="vendor/realme/RMX1971" name="vendor_realme_RMX1971" remote="bava-gitlab" revision="17" />
-  <project path="device/realme/RMX1921" name="device_realme_RMX1921" remote="bava" revision="lineage-24.0" />
-  <project path="kernel/realme/sdm710" name="android_kernel_realme_sdm710" remote="bava" revision="17-bpf-r5p" />
+  <remove-project name="PixelOS-AOSP/android_frameworks_native" />
+  <project path="frameworks/native" name="frameworks_native" groups="pdk" remote="gaurav" revision="pos-17" />
 
-  <!-- Kernel Configs -->
-  <!-- Toolchain cleanup (prevent repo manifest rev-parse crash on missing mingw32) -->
-  <remove-project name="platform/prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8" />
-
-  <!-- Kernel Configs -->
   <remove-project name="PixelOS-AOSP/android_kernel_configs" />
-  <project path="kernel/configs" name="android_kernel_configs" groups="vts,pdk" remote="LineageOS-LD" />
+  <project path="kernel/configs" name="pos_kernel_configs" groups="vts,pdk" remote="gaurav" revision="seventeen" />
 
-  <!-- Hardware & HALs -->
-  <remove-project name="PixelOS-AOSP/android_hardware_interfaces" />
-  <project path="hardware/interfaces" name="android_hardware_interfaces" groups="pdk,sysui-studio" remote="LineageOS-LD" />
+  <remove-project name="PixelOS-AOSP/android_packages_modules_Connectivity" />
+  <project path="packages/modules/Connectivity" name="android_packages_modules_Connectivity" groups="pdk-cw-fs,pdk-fs" remote="gaurav" revision="seventeen" />
+
+  <remove-project name="PixelOS-AOSP/android_system_bpf" />
+  <project path="system/bpf" name="pos_system_bpf" groups="pdk" remote="gaurav" revision="seventeen" />
+
+  <remove-project name="PixelOS-AOSP/android_system_extras" />
+  <project path="system/extras" name="pos_system_extras" groups="pdk" remote="gaurav" revision="seventeen" />
+
+  <remove-project name="platform/system/netd" />
+  <project path="system/netd" name="pos_system_netd" groups="pdk" remote="gaurav" revision="seventeen" />
+
+  <remove-project name="PixelOS-AOSP/android_system_security" />
+  <project path="system/security" name="pos_system_security" groups="pdk" remote="gaurav" revision="seventeen" />
+
+  <remove-project name="PixelOS-AOSP/android_system_vold" />
+  <project path="system/vold" name="pos_system_vold" groups="pdk" remote="gaurav" revision="seventeen" />
+
+  <!-- Direct Unforked Legacy & Hardware -->
   <remove-project name="LineageOS/android_hardware_lineage_compat" />
-  <project path="hardware/lineage/compat" name="android_hardware_lineage_compat" remote="bava" revision="lineage-24.0" />
+  <project path="hardware/lineage/compat" name="android_hardware_lineage_compat" remote="bava" />
 
-  <project path="hardware/qcom/audio" name="android_hardware_qcom_audio" groups="qcom,qcom_audio,pdk-qcom" remote="bava" revision="lineage-24.0" />
-  <project path="hardware/qcom/sdm845/display" name="android_hardware_qcom_sdm845_display" groups="qcom,qcom_sdm845" remote="bava" revision="lineage-24.0" />
-  <project path="hardware/qcom/sdm845/gps" name="android_hardware_qcom_sdm845_gps" groups="qcom,qcom_sdm845" remote="bava" revision="lineage-24.0" />
+  <remove-project name="LineageOS/android_device_lineage_sepolicy" />
+  <project path="device/lineage/sepolicy" name="android_device_lineage_sepolicy" remote="LineageOS-LD" />
 
-  <!-- Power & Sepolicy -->
-  <remove-project name="LineageOS/android_vendor_qcom_opensource_power" />
-  <project path="vendor/qcom/opensource/power" name="android_vendor_qcom_opensource_power" groups="qcom,kaanapali-vendor" remote="LineageOS-LD" />
   <remove-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/legacy-um" />
   <project path="device/qcom/sepolicy_vndr/legacy-um" name="android_device_qcom_sepolicy_vndr" groups="qcom,lahaina" remote="bava" revision="lineage-24.0-legacy-um" />
 
-  <!-- CodeLinaro CAF sdm845 HALs -->
+  <remove-project name="platform/packages/modules/DnsResolver" />
+  <project path="packages/modules/DnsResolver" name="android_packages_modules_DnsResolver" groups="pdk-cw-fs,pdk-fs" remote="LineageOS-LD" />
+
+  <remove-project name="LineageOS/android_vendor_qcom_opensource_power" />
+  <project path="vendor/qcom/opensource/power" name="android_vendor_qcom_opensource_power" groups="qcom,kaanapali-vendor" remote="LineageOS-LD" />
+
+  <!-- Toolchains -->
+  <project path="prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9" name="android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9" groups="pdk,linux,arm" remote="lineage" clone-depth="1" revision="lineage-19.1" />
+  <project path="prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9" name="android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9" groups="pdk,linux,arm" remote="lineage" clone-depth="1" revision="lineage-19.1" />
+  <project path="prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9" name="android_prebuilts_gcc_linux-x86_x86_x86_64-linux-android-4.9" groups="pdk,linux,x86" remote="lineage" clone-depth="1" revision="lineage-19.1" />
+  <project path="prebuilts/clang/host/linux-x86/clang-proton" name="proton-clang" remote="kdrag0n" revision="master" clone-depth="1" />
+
+  <!-- Legacy QCOM & CodeLinaro Hardware -->
+  <project path="hardware/qcom/audio" name="android_hardware_qcom_audio" groups="qcom,qcom_audio,pdk-qcom" remote="bava" />
+  <project path="hardware/qcom/sdm845/display" name="android_hardware_qcom_sdm845_display" groups="qcom,qcom_sdm845" remote="bava" />
+  <project path="hardware/qcom/sdm845/gps" name="android_hardware_qcom_sdm845_gps" groups="qcom,qcom_sdm845" remote="bava" />
+
   <extend-project name="LineageOS/android_hardware_qcom-caf_common" path="hardware/qcom-caf/common">
     <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sdm845/Android.bp" />
   </extend-project>
-  <project path="hardware/qcom-caf/sdm845/audio" name="android_hardware_qcom_audio" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" clone-depth="1" />
-  <project path="hardware/qcom-caf/sdm845/display" name="android_hardware_qcom_display" groups="qcom" revision="lineage-23.2-caf-sdm845" remote="lineage" clone-depth="1" />
-  <project path="hardware/qcom-caf/sdm845/media" name="android_hardware_qcom_media" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" clone-depth="1" />
+  <project path="hardware/qcom-caf/sdm845/audio" name="android_hardware_qcom_audio" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" />
+  <project path="hardware/qcom-caf/sdm845/display" name="android_hardware_qcom_display" groups="qcom" revision="lineage-23.2-caf-sdm845" remote="lineage" />
+  <project path="hardware/qcom-caf/sdm845/media" name="android_hardware_qcom_media" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" />
+
+  <!-- Device, Vendor, Kernel & Signing Keys -->
+  <project path="device/realme/RMX1971" name="device_realme_RMX1971" remote="gaurav" revision="seventeen" />
+  <project path="vendor/realme/RMX1971" name="vendor_realme_RMX1971" remote="bava-gitlab" revision="17" />
+  <project path="kernel/realme/sdm710" name="android_kernel_realme_sdm710" remote="bava" revision="17-bpf-r5p" />
+  <project path="vendor/lineage-priv/keys" name="android_vendor_lineage-priv_keys" remote="gaurav" revision="master" />
 </manifest>

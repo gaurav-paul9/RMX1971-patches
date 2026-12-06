@@ -1,0 +1,27 @@
+From e91bfcfe5324108beb895082aaf4c2d319e5d8fd Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Thu, 6 Mar 2025 06:25:24 +0800
+Subject: [PATCH 06/12] [RESTRICT AUTOMERGE] init: Wipe resource/package cache
+ on upgrade
+
+Change-Id: Ica8d0d2fbbbdbbf1c704a08549cee32f0e55c6af
+Signed-off-by: Hadad <hadad@linuxmail.org>
+---
+ rootdir/init.rc | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/rootdir/init.rc b/rootdir/init.rc
+index 56024b939..54ccfbe63 100644
+--- a/rootdir/init.rc
++++ b/rootdir/init.rc
+@@ -1362,3 +1362,7 @@ on property:sys.snapshotctl.map=requested
+ on property:sys.snapshotctl.unmap=requested
+     exec - root root system -- /system/bin/snapshotctl unmap
+     setprop sys.snapshotctl.unmap "finished"
++  
++on property:persist.sys.is_upgrade=1
++  exec - system system -- /bin/rm -rf /data/system/package_cache
++  exec - system system -- /bin/rm -rf /data/resource-cache
+-- 
+2.34.1
+

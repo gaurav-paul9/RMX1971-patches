@@ -1,0 +1,77 @@
+From fac0ce181ec11e58ca2dc3039468cc092a88fc71 Mon Sep 17 00:00:00 2001
+From: Yumi Yukimura <me.cafebabe@gmail.com>
+Date: Fri, 4 Sep 2026 17:03:03 +0800
+Subject: [PATCH 09/10] bluetooth/aidl/default: Fix CPU spin while waiting for
+ HCI
+
+Read Index List completes immediately even when no controllers exist.
+Sending the command on every loop iteration prevents poll() from waiting
+and consumes a full CPU core.
+
+Send it once initially and retry only after the 500ms poll timeout.
+
+Assisted-by: OpenCode/claude-opus-5
+Test: start the HAL without a controller and verify it remains idle
+Test: connect the controller and verify Bluetooth turns on
+Change-Id: Ife4de11c0b0646ad5577d0d37a4d28bc25de1cfa
+---
+ bluetooth/aidl/default/net_bluetooth_mgmt.cpp | 24 ++++++++++++-------
+ 1 file changed, 16 insertions(+), 8 deletions(-)
+
+diff --git a/bluetooth/aidl/default/net_bluetooth_mgmt.cpp b/bluetooth/aidl/default/net_bluetooth_mgmt.cpp
+index 2b847ed6d7..703bc0be8f 100644
+--- a/bluetooth/aidl/default/net_bluetooth_mgmt.cpp
++++ b/bluetooth/aidl/default/net_bluetooth_mgmt.cpp
+@@ -25,11 +25,9 @@
+ #include <unistd.h>
+ 
+ #include <cerrno>
+-#include <chrono>
+ #include <cstdint>
+ #include <cstdlib>
+ #include <cstring>
+-#include <thread>
+ 
+ // Definitions imported from <linux/net/bluetooth/bluetooth.h>
+ #define BTPROTO_HCI 1
+@@ -121,12 +119,12 @@ int NetBluetoothMgmt::waitHciDev(int hci_interface) {
+             .len = 0,
+     };
+ 
+-    for (;;) {
+-        if (write(fd, &cmd, 6) != 6) {
+-            ALOGE("error writing mgmt command: %s", strerror(errno));
+-            goto end;
+-        }
++    if (write(fd, &cmd, 6) != 6) {
++        ALOGE("error writing mgmt command: %s", strerror(errno));
++        goto end;
++    }
+ 
++    for (;;) {
+         // Poll the control socket waiting for the command response,
+         // and subsequent [Index Added] events.
+         do {
+@@ -140,8 +138,18 @@ int NetBluetoothMgmt::waitHciDev(int hci_interface) {
+             break;
+         }
+ 
++        // Read Index List completes immediately, so retrying before a timeout
++        // would spin while no controller is registered.
++        if (ret == 0) {
++            if (write(fd, &cmd, 6) != 6) {
++                ALOGE("error writing mgmt command: %s", strerror(errno));
++                goto end;
++            }
++            continue;
++        }
++
+         // Spurious wakeup, try again.
+-        if (ret == 0 || (pollfd.revents & POLLIN) == 0) {
++        if ((pollfd.revents & POLLIN) == 0) {
+             continue;
+         }
+ 
+-- 
+2.34.1
+
