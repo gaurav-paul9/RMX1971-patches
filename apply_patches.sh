@@ -118,6 +118,14 @@ check_rom_root() {
         exit 1
     fi
     log "${GREEN}[OK] Valid Android repo tree detected at:${NC} $ROM_ROOT"
+
+    # Ensure git identity exists so git am / commit never fail on fresh machines
+    if [ -z "$(git config --get user.name 2>/dev/null)" ]; then
+        git config --global user.name "gaurav-paul9"
+    fi
+    if [ -z "$(git config --get user.email 2>/dev/null)" ]; then
+        git config --global user.email "gaurav-paul9@users.noreply.github.com"
+    fi
 }
 
 # == Manifest Installation =============================
@@ -168,12 +176,12 @@ sync_manifest_trees() {
         return 0
     fi
 
-    # Extract all project paths from rmx1971.xml
+    # Extract project and extend-project paths from rmx1971.xml
     while IFS= read -r path; do
         if [ -n "$path" ]; then
             trees+=("$path")
         fi
-    done < <(grep -o 'path="[^"]*"' "$manifest_file" | sed 's/path="//;s/"//' | sort -u)
+    done < <(grep -E '<(project|extend-project) ' "$manifest_file" | grep -o 'path="[^"]*"' | sed 's/path="//;s/"//' | sort -u)
 
     if [ ${#trees[@]} -eq 0 ]; then
         log "${YELLOW}  No project paths extracted from manifest. Running standard repo sync...${NC}"
@@ -195,6 +203,17 @@ sync_manifest_trees() {
     local sync_ret=$?
     cd - > /dev/null
 
+    # Ensure private signing keys repo is cloned cleanly if repo sync lacked credentials
+    if [ ! -f "$ROM_ROOT/vendor/lineage-priv/keys/releasekey.pk8" ]; then
+        if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+            log "${CYAN}  Cloning private keys repo via gh CLI...${NC}"
+            rm -rf "$ROM_ROOT/vendor/lineage-priv/keys"
+            gh repo clone gaurav-paul9/android_vendor_lineage-priv_keys "$ROM_ROOT/vendor/lineage-priv/keys" || true
+        else
+            log "${YELLOW}  [!] Private keys missing at vendor/lineage-priv/keys (authenticate git or 'gh auth login' and re-run).${NC}"
+        fi
+    fi
+
     if [ $sync_ret -eq 0 ]; then
         log "${GREEN}  [OK] Manifest projects synced successfully!${NC}"
     else
@@ -213,24 +232,16 @@ is_patch_applied() {
     fi
     
     cd "$repo_path" 2>/dev/null || return 1
-    
-    # 1. Special check for hardware/interfaces sensors multihal deletion
-    if [ "$rel_repo" = "hardware/interfaces" ]; then
-        if [ ! -d "sensors/2.0/multihal" ]; then
-            cd - > /dev/null 2>/dev/null
-            return 0
-        fi
-    fi
 
-    # 2. Reverse apply check (exact match: changes already present in tree)
+    # 1. Reverse apply check (exact match: changes already present in tree)
     if git apply --reverse --check "$patch_file" 2>/dev/null; then
         cd - > /dev/null 2>/dev/null
         return 0
     fi
     
-    # 3. Check if commit subject already exists in git log
-    local subject=$(grep "^Subject:" "$patch_file" | head -1 | sed 's/^Subject: \[PATCH[^]]*\] //' | sed 's/\[RESTRICT AUTOMERGE\] //' | sed 's/^[ ]*//' | cut -c1-30)
-    if [ -n "$subject" ] && git --no-pager log -30 --oneline 2>/dev/null | grep -Fq "$subject"; then
+    # 2. Check if normalized commit subject already exists in recent git log
+    local subject=$(grep "^Subject:" "$patch_file" | head -1 | sed -E 's/^Subject:[[:space:]]*//; s/^\[PATCH[^]]*\][[:space:]]*//; s/^\[RESTRICT AUTOMERGE\][[:space:]]*//; s/^[[:space:]]*//' | cut -c1-45)
+    if [ -n "$subject" ] && git --no-pager log -60 --format=%s 2>/dev/null | grep -Fq "$subject"; then
         cd - > /dev/null 2>/dev/null
         return 0
     fi
@@ -261,7 +272,7 @@ apply_patch() {
     # 2. Try git apply --3way
     if git apply --3way "$patch_file" 2>/dev/null; then
         git add -A
-        local subject=$(grep "^Subject:" "$patch_file" | head -1 | sed 's/^Subject: \[PATCH[^]]*\] //')
+        local subject=$(grep "^Subject:" "$patch_file" | head -1 | sed -E 's/^Subject:[[:space:]]*//; s/^\[PATCH[^]]*\][[:space:]]*//')
         if [ -z "$subject" ]; then
             subject="Applied $patch_name"
         fi
@@ -273,24 +284,13 @@ apply_patch() {
     # 3. Try git apply --whitespace=fix
     if git apply --whitespace=fix "$patch_file" 2>/dev/null; then
         git add -A
-        local subject=$(grep "^Subject:" "$patch_file" | head -1 | sed 's/^Subject: \[PATCH[^]]*\] //')
+        local subject=$(grep "^Subject:" "$patch_file" | head -1 | sed -E 's/^Subject:[[:space:]]*//; s/^\[PATCH[^]]*\][[:space:]]*//')
         if [ -z "$subject" ]; then
             subject="Applied $patch_name"
         fi
         git commit -m "$subject" 2>/dev/null || true
         cd - > /dev/null 2>/dev/null
         return 0
-    fi
-
-    # 4. Fallback for delete-only directory patches (like sensors/2.0/multihal)
-    if [ "$rel_repo" = "hardware/interfaces" ] && [[ "$patch_name" == *"multihal"* ]]; then
-        if [ -d "sensors/2.0/multihal" ]; then
-            rm -rf sensors/2.0/multihal
-            git add -A sensors/2.0/multihal
-            git commit -m "sensors: Remove default 2.0 multihal in favor of device HAL" 2>/dev/null || true
-            cd - > /dev/null 2>/dev/null
-            return 0
-        fi
     fi
     
     cd - > /dev/null 2>/dev/null
