@@ -316,6 +316,22 @@ declare -a PATCH_QUEUE=(
     "frameworks/native|patches/frameworks_native/0007-nativewindow-Recognize-Qualcomm-vendor-YUV-formats-i.patch|nativewindow: Recognize Qualcomm vendor YUV formats in"
 )
 
+# == Tree Cleanups ====================================================
+cleanup_conflicting_dirs() {
+    local multihal_dir="$ROM_ROOT/hardware/interfaces/sensors/2.0/multihal"
+    if [ -d "$multihal_dir" ]; then
+        log "${CYAN}  Removing conflicting hardware/interfaces/sensors/2.0/multihal...${NC}"
+        rm -rf "$multihal_dir"
+        if [ -d "$ROM_ROOT/hardware/interfaces/.git" ]; then
+            git -C "$ROM_ROOT/hardware/interfaces" add -A sensors/2.0/multihal 2>/dev/null || true
+            git -C "$ROM_ROOT/hardware/interfaces" commit -m "sensors: Remove generic 2.0 multihal in favor of device HAL" >/dev/null 2>&1 || true
+        fi
+        log "    ${GREEN}[OK] REMOVED${NC} : hardware/interfaces/sensors/2.0/multihal"
+    else
+        log "    ${YELLOW}[-] OK${NC}       : hardware/interfaces/sensors/2.0/multihal already removed"
+    fi
+}
+
 # == Main Patch Processing =============================
 process_patches() {
     if [ "$DO_PATCHES" = false ]; then
@@ -326,6 +342,9 @@ process_patches() {
 
     log ""
     log "${BOLD}${CYAN}== Phase 3: Applying Compatibility Patches =========================${NC}"
+    log ""
+
+    cleanup_conflicting_dirs
     log ""
 
     TOTAL=${#PATCH_QUEUE[@]}
