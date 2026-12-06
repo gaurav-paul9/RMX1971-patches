@@ -1,0 +1,88 @@
+From be75b0612db14d2b4cab4d38403d3e49eb32f4e9 Mon Sep 17 00:00:00 2001
+From: Dmitrii <bankersenator@gmail.com>
+Date: Sun, 7 Dec 2025 21:10:45 +0000
+Subject: [PATCH 5/7] gpuservice: Validate BPF map structures before
+ initialization
+
+Validate BPF map key/value sizes in getBpfMap() before creating
+BpfMap objects to avoid abort() in forAll()->abortOnMismatch()
+on devices with incompatible kernel BPF structures.
+
+12-07 08:09:55.596  2405  2405 F DEBUG   : Executable: /system/bin/gpuservice
+12-07 08:09:55.596  2405  2405 F DEBUG   : Cmdline: /system/bin/gpuservice
+12-07 08:09:55.596  2405  2405 F DEBUG   : pid: 1231, tid: 1247, name: gpuservice  >>> /system/bin/gpuservice <<<
+12-07 08:09:55.597  2405  2405 F DEBUG   : uid: 1072
+12-07 08:09:55.597  2405  2405 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-07 08:09:55.598  2405  2405 F DEBUG   :     x0  0000000000000000  x1  00000000000004df  x2  0000000000000006  x3  0000007149209790
+12-07 08:09:55.598  2405  2405 F DEBUG   :     x4  fefefefefefefeff  x5  fefefefefefefeff  x6  fefefefefefefeff  x7  00000071492099a2
+12-07 08:09:55.598  2405  2405 F DEBUG   :     x8  00000000000000f0  x9  3194d4d942ab823f  x10 000000ff00000020  x11 0000000000070007
+12-07 08:09:55.599  2405  2405 F DEBUG   :     x12 0000000000000018  x13 0000000000000004  x14 0000000000000001  x15 00002007429ff63c
+12-07 08:09:55.599  2405  2405 F DEBUG   :     x16 00000073d9f2e970  x17 00000073d9f12780  x18 00000071473bc000  x19 00000000000004cf
+12-07 08:09:55.599  2405  2405 F DEBUG   :     x20 00000000000004df  x21 00000000ffffffff  x22 0000000000000005  x23 b4000072193470d8
+12-07 08:09:55.600  2405  2405 F DEBUG   :     x24 0000000000003102  x25 00000071492099b8  x26 00000071492099b9  x27 000000000000003c
+12-07 08:09:55.600  2405  2405 F DEBUG   :     x28 0000000000000020  x29 0000007149209810
+12-07 08:09:55.601  2405  2405 F DEBUG   :     lr  00000073d9eabe7c  sp  0000007149209790  pc  00000073d9eabea0  pst 0000000000000000
+12-07 08:09:55.601  2405  2405 F DEBUG   :     esr 0000000000000000
+12-07 08:09:55.601  2405  2405 F DEBUG   : 6 total frames
+12-07 08:09:55.602  2405  2405 F DEBUG   : backtrace:
+12-07 08:09:55.602  2405  2405 F DEBUG   :       #00 pc 0000000000077ea0  /apex/com.android.runtime/lib64/bionic/libc.so (abort+156) (BuildId: cb439518e1cfd288b54911f1b6996d75)
+12-07 08:09:55.602  2405  2405 F DEBUG   :       #1 pc 00000000000069c0  /system/lib64/libgpuwork.so (android::bpf::BpfMapRO<android::gpuwork::GpuIdUid, android::gpuwork::UidTrackingInfo>::abortOnMismatch(bool) const+468) (BuildId: 320b366facaeb5a87fdd55a8f5628cb1)
+12-07 08:09:55.603  2405  2405 F DEBUG   :       VoltageOS#2 pc 00000000000042fc  /system/lib64/libgpuwork.so (android::gpuwork::GpuWork::initialize()+416) (BuildId: 320b366facaeb5a87fdd55a8f5628cb1)
+12-07 08:09:55.603  2405  2405 F DEBUG   :       #03 pc 0000000000071248  /system/bin/gpuservice (void* std::__1::__thread_proxy[abi:nn210000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, android::GpuService::GpuService()::$_1>>(void*)+44) (BuildId: 44576eacfae9e714b953c1348c1f0b15)
+12-07 08:09:55.604  2405  2405 F DEBUG   :       #04 pc 0000000000089e80  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+236) (BuildId: cb439518e1cfd288b54911f1b6996d75)
+12-07 08:09:55.604  2405  2405 F DEBUG   :       #05 pc 000000000007b2e4  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: cb439518e1cfd288b54911f1b6996d75)
+
+Signed-off-by: Dmitrii <bankersenator@gmail.com>
+---
+ services/gpuservice/gpuwork/GpuWork.cpp | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/services/gpuservice/gpuwork/GpuWork.cpp b/services/gpuservice/gpuwork/GpuWork.cpp
+index 03eb98fa51..0825aa6c0e 100644
+--- a/services/gpuservice/gpuwork/GpuWork.cpp
++++ b/services/gpuservice/gpuwork/GpuWork.cpp
+@@ -19,6 +19,7 @@
+ #define ATRACE_TAG ATRACE_TAG_GRAPHICS
+ 
+ #include "gpuwork/GpuWork.h"
++#include <sys/stat.h>
+ 
+ #include <android-base/stringprintf.h>
+ #include <binder/PermissionCache.h>
+@@ -66,6 +67,25 @@ bool equalGpuIdUid(const android::gpuwork::GpuIdUid& l, const android::gpuwork::
+ // Gets a BPF map from |mapPath|.
+ template <class Key, class Value>
+ bool getBpfMap(const char* mapPath, bpf::BpfMap<Key, Value>* out) {
++    struct stat st;
++    if (stat(mapPath, &st) != 0) {
++        return false;
++    }
++
++    errno = 0;
++    base::unique_fd testFd(bpf::mapRetrieveRW(mapPath));
++    if (testFd < 0) {
++        testFd.reset(bpf::mapRetrieveRO(mapPath));
++    }
++
++    if (testFd < 0) {
++        return false;
++    }
++
++    testFd.reset();
++
++    usleep(10000);
++
+     errno = 0;
+     // Note: BpfMap ctor calls abort() on failure, so use init() instead.
+ 
+@@ -138,6 +158,7 @@ void GpuWork::initialize() {
+         }
+ 
+         if (!getBpfMap("/sys/fs/bpf/map_gpuWork_gpu_work_global_data", &mGpuWorkGlobalDataMap)) {
++            mGpuWorkMap.reset();
+             return;
+         }
+ 
+-- 
+2.34.1
+

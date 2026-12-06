@@ -1,0 +1,41 @@
+From ff2c5f8ad2f076597511acb5a2ca854901345fe4 Mon Sep 17 00:00:00 2001
+From: Quince <quinceroms@gmail.com>
+Date: Sun, 6 Sep 2026 20:27:35 +0200
+Subject: [PATCH 6/7] SensorService: avoid errors for unavailable Binder freeze
+ notifications
+
+Binder returns INVALID_OPERATION when frozen-state notifications are not
+available. BpBinder already treats this as an expected capability result,
+but SensorService logs an error for every listener registration attempt.
+
+Exclude this status from the error diagnostic while retaining unlinkToDeath,
+the original return value and the failed-registration path. Other errors
+remain visible and supported registrations are unchanged.
+
+Signed-off-by: Quince <quinceroms@gmail.com>
+---
+ services/sensorservice/SensorService.cpp | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/services/sensorservice/SensorService.cpp b/services/sensorservice/SensorService.cpp
+index 912d5cb1dc..cdecd01ddb 100644
+--- a/services/sensorservice/SensorService.cpp
++++ b/services/sensorservice/SensorService.cpp
+@@ -2008,9 +2008,11 @@ status_t SensorService::registerClientListener(
+ 
+     status_t frozenErr = binder->addFrozenStateChangeCallback(recipient);
+     if (frozenErr != OK) {
+-        ALOGE("Failed to addFrozenStateChangeCallback (pid=%d, uid=%d), error=%d. "
+-              "Cleaning up linkToDeath and aborting registration.",
+-              pid, uid, frozenErr);
++        // Frozen-state notifications are optional on older kernels.
++        ALOGE_IF(frozenErr != INVALID_OPERATION,
++                 "Failed to addFrozenStateChangeCallback (pid=%d, uid=%d), error=%d. "
++                 "Cleaning up linkToDeath and aborting registration.",
++                 pid, uid, frozenErr);
+         binder->unlinkToDeath(recipient); // Rollback linkToDeath
+         return frozenErr;
+     }
+-- 
+2.34.1
+

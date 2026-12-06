@@ -7,12 +7,12 @@
   <remote name="bava-gitlab" fetch="https://gitlab.com/kaderbava" />
   <remote name="kdrag0n" fetch="https://github.com/kdrag0n" />
 
-  <!-- Patched PixelOS (seventeen) Forks -->
+  <!-- Forked POS Repos (multi-commit legacy/device fixes on top of PixelOS seventeen) -->
   <remove-project name="PixelOS-AOSP/android_frameworks_av" />
-  <project path="frameworks/av" name="frameworks_av" groups="pdk,sysui-studio" remote="gaurav" revision="pos-17" />
+  <project path="frameworks/av" name="pos_frameworks_av" groups="pdk,sysui-studio" remote="gaurav" revision="seventeen" />
 
-  <remove-project name="PixelOS-AOSP/android_frameworks_native" />
-  <project path="frameworks/native" name="frameworks_native" groups="pdk" remote="gaurav" revision="pos-17" />
+  <remove-project name="PixelOS-AOSP/android_hardware_interfaces" />
+  <project path="hardware/interfaces" name="pos_hardware_interfaces" groups="pdk,sysui-studio" remote="gaurav" revision="seventeen" />
 
   <remove-project name="PixelOS-AOSP/android_kernel_configs" />
   <project path="kernel/configs" name="pos_kernel_configs" groups="vts,pdk" remote="gaurav" revision="seventeen" />
@@ -20,44 +20,41 @@
   <remove-project name="PixelOS-AOSP/android_packages_modules_Connectivity" />
   <project path="packages/modules/Connectivity" name="android_packages_modules_Connectivity" groups="pdk-cw-fs,pdk-fs" remote="gaurav" revision="seventeen" />
 
-  <remove-project name="PixelOS-AOSP/android_system_bpf" />
-  <project path="system/bpf" name="pos_system_bpf" groups="pdk" remote="gaurav" revision="seventeen" />
+  <remove-project name="PixelOS-AOSP/android_system_core" />
+  <project path="system/core" name="pos_system_core" groups="pdk" remote="gaurav" revision="seventeen" />
 
-  <remove-project name="PixelOS-AOSP/android_system_extras" />
-  <project path="system/extras" name="pos_system_extras" groups="pdk" remote="gaurav" revision="seventeen" />
-
-  <remove-project name="platform/system/netd" />
-  <project path="system/netd" name="pos_system_netd" groups="pdk" remote="gaurav" revision="seventeen" />
-
-  <remove-project name="PixelOS-AOSP/android_system_security" />
-  <project path="system/security" name="pos_system_security" groups="pdk" remote="gaurav" revision="seventeen" />
+  <remove-project name="PixelOS-AOSP/android_system_sepolicy" />
+  <project path="system/sepolicy" name="pos_system_sepolicy" groups="pdk" remote="gaurav" revision="seventeen" />
 
   <remove-project name="PixelOS-AOSP/android_system_vold" />
   <project path="system/vold" name="pos_system_vold" groups="pdk" remote="gaurav" revision="seventeen" />
 
-  <!-- Direct Unforked Legacy & Hardware -->
-  <remove-project name="LineageOS/android_hardware_lineage_compat" />
-  <project path="hardware/lineage/compat" name="android_hardware_lineage_compat" remote="bava" />
+  <!-- Direct LineageOS-LD Repos (zero diff from POS base or unforked in POS) -->
+  <remove-project name="PixelOS-AOSP/android_system_bpf" />
+  <project path="system/bpf" name="android_system_bpf" groups="pdk" remote="LineageOS-LD" />
 
-  <remove-project name="LineageOS/android_device_lineage_sepolicy" />
-  <project path="device/lineage/sepolicy" name="android_device_lineage_sepolicy" remote="LineageOS-LD" />
+  <remove-project name="PixelOS-AOSP/android_system_extras" />
+  <project path="system/extras" name="android_system_extras" groups="pdk" remote="LineageOS-LD" />
 
-  <remove-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/legacy-um" />
-  <project path="device/qcom/sepolicy_vndr/legacy-um" name="android_device_qcom_sepolicy_vndr" groups="qcom,lahaina" remote="bava" revision="lineage-24.0-legacy-um" />
+  <remove-project name="PixelOS-AOSP/android_system_security" />
+  <project path="system/security" name="android_system_security" groups="pdk" remote="LineageOS-LD" />
 
   <remove-project name="platform/packages/modules/DnsResolver" />
   <project path="packages/modules/DnsResolver" name="android_packages_modules_DnsResolver" groups="pdk-cw-fs,pdk-fs" remote="LineageOS-LD" />
 
+  <remove-project name="LineageOS/android_device_lineage_sepolicy" />
+  <project path="device/lineage/sepolicy" name="android_device_lineage_sepolicy" remote="LineageOS-LD" />
+
   <remove-project name="LineageOS/android_vendor_qcom_opensource_power" />
   <project path="vendor/qcom/opensource/power" name="android_vendor_qcom_opensource_power" groups="qcom,kaanapali-vendor" remote="LineageOS-LD" />
 
-  <!-- Toolchains -->
-  <project path="prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9" name="android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9" groups="pdk,linux,arm" remote="lineage" clone-depth="1" revision="lineage-19.1" />
-  <project path="prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9" name="android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9" groups="pdk,linux,arm" remote="lineage" clone-depth="1" revision="lineage-19.1" />
-  <project path="prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9" name="android_prebuilts_gcc_linux-x86_x86_x86_64-linux-android-4.9" groups="pdk,linux,x86" remote="lineage" clone-depth="1" revision="lineage-19.1" />
-  <project path="prebuilts/clang/host/linux-x86/clang-proton" name="proton-clang" remote="kdrag0n" revision="master" clone-depth="1" />
+  <!-- Direct Bava Legacy & Hardware Repos -->
+  <remove-project name="LineageOS/android_hardware_lineage_compat" />
+  <project path="hardware/lineage/compat" name="android_hardware_lineage_compat" remote="bava" />
 
-  <!-- Legacy QCOM & CodeLinaro Hardware -->
+  <remove-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/legacy-um" />
+  <project path="device/qcom/sepolicy_vndr/legacy-um" name="android_device_qcom_sepolicy_vndr" groups="qcom,lahaina" remote="bava" revision="lineage-24.0-legacy-um" />
+
   <project path="hardware/qcom/audio" name="android_hardware_qcom_audio" groups="qcom,qcom_audio,pdk-qcom" remote="bava" />
   <project path="hardware/qcom/sdm845/display" name="android_hardware_qcom_sdm845_display" groups="qcom,qcom_sdm845" remote="bava" />
   <project path="hardware/qcom/sdm845/gps" name="android_hardware_qcom_sdm845_gps" groups="qcom,qcom_sdm845" remote="bava" />
@@ -68,6 +65,12 @@
   <project path="hardware/qcom-caf/sdm845/audio" name="android_hardware_qcom_audio" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" />
   <project path="hardware/qcom-caf/sdm845/display" name="android_hardware_qcom_display" groups="qcom" revision="lineage-23.2-caf-sdm845" remote="lineage" />
   <project path="hardware/qcom-caf/sdm845/media" name="android_hardware_qcom_media" groups="qcom,sdm845" revision="lineage-23.2-caf-sdm845" remote="lineage" />
+
+  <!-- Toolchains (GCC & Proton Clang) -->
+  <project path="prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9" name="android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9" groups="pdk,linux,arm" remote="lineage" clone-depth="1" revision="lineage-19.1" />
+  <project path="prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9" name="android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9" groups="pdk,linux,arm" remote="lineage" clone-depth="1" revision="lineage-19.1" />
+  <project path="prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9" name="android_prebuilts_gcc_linux-x86_x86_x86_64-linux-android-4.9" groups="pdk,linux,x86" remote="lineage" clone-depth="1" revision="lineage-19.1" />
+  <project path="prebuilts/clang/host/linux-x86/clang-proton" name="proton-clang" remote="kdrag0n" revision="master" clone-depth="1" />
 
   <!-- Device, Vendor, Kernel & Signing Keys -->
   <project path="device/realme/RMX1971" name="device_realme_RMX1971" remote="gaurav" revision="seventeen" />
