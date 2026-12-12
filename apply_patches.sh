@@ -199,7 +199,7 @@ sync_manifest_trees() {
     cd "$ROM_ROOT"
     local cores=$(nproc --all 2>/dev/null || echo 4)
     log "${CYAN}  Running: repo sync on $cores cores for manifest projects...${NC}"
-    repo sync -c -j$cores --force-sync --no-clone-bundle --no-tags "${trees[@]}"
+    GIT_TERMINAL_PROMPT=0 repo sync -c -j$cores --force-sync --no-clone-bundle --no-tags "${trees[@]}"
     local sync_ret=$?
     cd - > /dev/null
 
